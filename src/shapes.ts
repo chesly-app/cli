@@ -57,8 +57,11 @@ export interface PlanSummary {
   transcription_seconds_this_period: number;
   /** The period's minutes in seconds: 0 Starter, 36,000 Personal, 180,000 Pro, 0 without a plan. */
   transcription_seconds_included: number;
-  /** A downgrade waiting for the period's end (R118, R119); null without one. */
-  scheduled_change: { plan: 'read' | 'starter' | 'personal' | 'pro'; at: string } | null;
+  /**
+   * A change waiting for the period's end (R118, R119): a downgrade, or yearly to monthly (2026-11-29), with how often
+   * the plan bills after it (absent from an older API); null without one.
+   */
+  scheduled_change: { plan: 'read' | 'starter' | 'personal' | 'pro'; interval?: 'monthly' | 'yearly'; at: string } | null;
 }
 
 /** One connected account's send cap (`limits.sends` in `GET /v1/me`), over rolling windows. */

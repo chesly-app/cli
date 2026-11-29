@@ -402,7 +402,7 @@ function planLine(plan: PlanSummary): string {
   const ends = formatWhen(plan.cancel_at);
   if (ends !== '') return `${named}, canceled: it ends ${ends}`;
   if (plan.status === 'past_due') return `${named}: the last payment failed. Update the card at ${BILLING_URL}`;
-  const change = scheduledChange(plan.scheduled_change);
+  const change = scheduledChange(plan.scheduled_change, plan.interval);
   const trialEnds = plan.status === 'trialing' ? formatWhen(plan.trial_ends_at) : '';
   if (trialEnds !== '') return `${named}: the trial ends ${trialEnds}${change === '' ? '' : `; ${change}`}`;
   if (change !== '') return `${named}: ${change}`;
@@ -416,13 +416,18 @@ function planName(plan: unknown): string | undefined {
   return typeof plan === 'string' ? (PLAN_NAMES.get(plan) ?? oneLine(plan, 20)) : undefined;
 }
 
-/** `changes to Personal on Jan 14` (`at 14:02` later today): a downgrade waiting for the period's end (R119). */
-function scheduledChange(change: unknown): string {
+/**
+ * `changes to Personal on Jan 14` (`at 14:02` later today): a downgrade waiting for the period's end (R119);
+ * `changes to Personal, billed monthly, on Jan 14` when how often the plan bills changes too (2026-11-29).
+ */
+function scheduledChange(change: unknown, interval: unknown): string {
   if (!isRecord(change)) return '';
   const name = planName(change.plan);
   const when = typeof change.at === 'string' ? formatWhen(change.at) : '';
   if (name === undefined || when === '') return '';
-  return `changes to ${name} ${when.includes(':') ? 'at' : 'on'} ${when}`;
+  const next = change.interval;
+  const billed = (next === 'monthly' || next === 'yearly') && (interval === 'monthly' || interval === 'yearly') && next !== interval;
+  return `changes to ${name}${billed ? `, billed ${next},` : ''} ${when.includes(':') ? 'at' : 'on'} ${when}`;
 }
 
 /**

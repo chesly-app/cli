@@ -284,6 +284,13 @@ describe('chesly usage', () => {
     expect(await planLineFor({ scheduled_change: { plan: 'personal', at: '2026-11-04T12:00:00.000Z' } })).toBe(
       'Plan: Pro, trialing: the trial ends Nov 4; changes to Personal on Nov 4',
     );
+    // 2026-11-29: the change names how often the plan bills after it when that changes too (yearly to monthly).
+    expect(await planLineFor({ ...active, interval: 'monthly', scheduled_change: { ...toPersonal, interval: 'monthly' } })).toBe(
+      'Plan: Pro, active: changes to Personal on Nov 28',
+    );
+    expect(
+      await planLineFor({ ...active, plan: 'personal', interval: 'yearly', scheduled_change: { ...toPersonal, interval: 'monthly' } }),
+    ).toBe('Plan: Personal, yearly, active: changes to Personal, billed monthly, on Nov 28');
     // A plan that ends doesn't change first.
     expect(await planLineFor({ ...active, cancel_at: '2026-11-28T12:00:00.000Z', scheduled_change: toPersonal })).toBe(
       'Plan: Pro, active, canceled: it ends Nov 28',
