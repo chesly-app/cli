@@ -109,6 +109,24 @@ describe('chesly login', () => {
     expect(calls).toHaveLength(1);
   });
 
+  it('login_with_a_read_only_key_on_a_plan_that_sends_says_how_to_get_one_that_does', async () => {
+    // Important 5 (2026-11-29): a key made on Read stays read-only after an upgrade; the sign-in says so, and how.
+    keychain.value = KEY;
+    const readOnly = { ...ME, key: { ...ME.key, scope: 'read' } };
+    mockFetch(() => json(200, { ...readOnly, plan: { plan: 'personal', status: 'active' } }));
+    const upgraded = captureIo(true);
+    expect(await run(['login'], upgraded.io)).toBe(0);
+    expect(upgraded.stdout).toMatch(/^Already signed in as "Chesly CLI on test-host" \(read only\)/);
+    expect(upgraded.stdout).toContain("Your plan can send now, and this key can't: chesly login --force signs in with a key that can.");
+
+    // On Read, the key is as the plan is: the usual line.
+    mockFetch(() => json(200, { ...readOnly, plan: { plan: 'read', status: 'active' } }));
+    const onRead = captureIo(true);
+    expect(await run(['login'], onRead.io)).toBe(0);
+    expect(onRead.stdout).not.toContain('Your plan can send now');
+    expect(onRead.stdout).toContain('chesly login --force signs in with a new key; chesly logout revokes this one.');
+  });
+
   it('login_with_a_working_stored_key_says_already_signed_in', async () => {
     // Every sign-in makes a key, and a user has 25 at most: no new one while the stored one works.
     vi.useFakeTimers();

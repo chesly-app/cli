@@ -161,10 +161,19 @@ async function alreadySignedIn(out: Output, { keys, keychainFailure }: StoredKey
   out.result({ status: 'already_signed_in', stored_in: stored.source, key: me.key }, () =>
     [
       `Already signed in as "${oneLine(me.key.name ?? '', 100)}" (${scopeLabel(me.key.scope)}), with the key in ${describeSource(stored.source)}.`,
-      'chesly login --force signs in with a new key; chesly logout revokes this one.',
+      planOutgrewKey(me)
+        ? "Your plan can send now, and this key can't: chesly login --force signs in with a key that can."
+        : 'chesly login --force signs in with a new key; chesly logout revokes this one.',
     ].join('\n'),
   );
   return true;
+}
+
+/** Whether the plan sends while the key can't: a key made on Read, after an upgrade (2026-11-29). */
+function planOutgrewKey(me: Me): boolean {
+  const plan = me.plan;
+  if (me.key.scope !== 'read' || plan === undefined || plan.plan === null || plan.plan === 'read') return false;
+  return plan.status === 'trialing' || plan.status === 'active' || plan.status === 'past_due' || plan.status === 'comped';
 }
 
 /** The key's details from GET /v1/me, or undefined when the API refuses the key (401) or sends none. */
