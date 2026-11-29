@@ -330,6 +330,7 @@ const BILLING_URL = 'https://web.chesly.app/api/billing';
 
 /** What each plan is called. A plan this CLI doesn't know yet shows as the API names it. */
 const PLAN_NAMES: ReadonlyMap<string, string> = new Map([
+  ['read', 'Read'],
   ['starter', 'Starter'],
   ['personal', 'Personal'],
   ['pro', 'Pro'],
@@ -395,7 +396,8 @@ function planLine(plan: PlanSummary): string {
   const status = oneLine(String(plan.status), 20).replaceAll('_', ' ');
   if (plan.status === 'none' || plan.status === 'canceled') return `Plan: ${status}. Start one at ${BILLING_URL}`;
   const name = planName(plan.plan);
-  const named = name === undefined ? `Plan: ${status}` : `Plan: ${name}, ${status}`;
+  // A yearly plan says so (2026-11-29); a monthly one, as before, doesn't.
+  const named = name === undefined ? `Plan: ${status}` : plan.interval === 'yearly' ? `Plan: ${name}, yearly, ${status}` : `Plan: ${name}, ${status}`;
   if (plan.status === 'unpaid') return `${named}, so calls are refused. Pay it or update the card at ${BILLING_URL}`;
   const ends = formatWhen(plan.cancel_at);
   if (ends !== '') return `${named}, canceled: it ends ${ends}`;
@@ -404,7 +406,8 @@ function planLine(plan: PlanSummary): string {
   const trialEnds = plan.status === 'trialing' ? formatWhen(plan.trial_ends_at) : '';
   if (trialEnds !== '') return `${named}: the trial ends ${trialEnds}${change === '' ? '' : `; ${change}`}`;
   if (change !== '') return `${named}: ${change}`;
-  const renews = plan.status === 'active' ? formatWhen(plan.period_end) : '';
+  // A yearly plan renews at renews_at, past the month its usage counts in (period_end).
+  const renews = plan.status === 'active' ? formatWhen(plan.renews_at ?? plan.period_end) : '';
   return renews === '' ? named : `${named}: it renews ${renews}`;
 }
 
@@ -429,6 +432,7 @@ function scheduledChange(change: unknown): string {
  */
 function transcriptionMinutes(plan: PlanSummary): string {
   if (plan.plan === 'starter') return 'not part of Starter';
+  if (plan.plan === 'read') return 'not part of Read';
   const usedSeconds = Number(plan.transcription_seconds_this_period) || 0;
   const used = count(Math.floor(usedSeconds / 60));
   const included = Number(plan.transcription_seconds_included);

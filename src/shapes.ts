@@ -34,17 +34,22 @@ export interface Me {
 }
 
 /**
- * The API plan and this period's usage, from `GET /v1/me` (v2, R117): a flat monthly plan, Starter,
- * Personal or Pro. Calls are counted, never billed; transcription has the plan's minutes.
+ * The API plan and this period's usage, from `GET /v1/me` (v2, R117): a flat plan, monthly or yearly (2026-11-29), Read,
+ * Starter, Personal or Pro. Calls are counted, never billed; transcription has the plan's minutes.
  */
 export interface PlanSummary {
   /** The plan bought; a comp reads 'pro'; null without one. */
-  plan: 'starter' | 'personal' | 'pro' | null;
+  plan: 'read' | 'starter' | 'personal' | 'pro' | null;
   /** unpaid: Stripe stopped retrying the payment, and there is no access. */
   status: 'none' | 'trialing' | 'active' | 'past_due' | 'unpaid' | 'canceled' | 'comped';
   trial_ends_at: string | null;
+  /** The window usage counts in: the billing period on a monthly plan, the month that holds now on a yearly one. */
   period_start: string | null;
   period_end: string | null;
+  /** How often the plan bills (2026-11-29); absent from an older API. */
+  interval?: 'monthly' | 'yearly' | null;
+  /** When the plan renews: the billing period's end (2026-11-29); absent from an older API. */
+  renews_at?: string | null;
   /** When a canceled plan ends (the end of the period paid for); null while it renews. */
   cancel_at: string | null;
   /** Counted, never billed. */
@@ -53,7 +58,7 @@ export interface PlanSummary {
   /** The period's minutes in seconds: 0 Starter, 36,000 Personal, 180,000 Pro, 0 without a plan. */
   transcription_seconds_included: number;
   /** A downgrade waiting for the period's end (R118, R119); null without one. */
-  scheduled_change: { plan: 'starter' | 'personal' | 'pro'; at: string } | null;
+  scheduled_change: { plan: 'read' | 'starter' | 'personal' | 'pro'; at: string } | null;
 }
 
 /** One connected account's send cap (`limits.sends` in `GET /v1/me`), over rolling windows. */

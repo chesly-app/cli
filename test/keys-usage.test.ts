@@ -233,6 +233,46 @@ describe('chesly usage', () => {
     ]);
   });
 
+  it('usage_shows_read_with_no_transcription', async () => {
+    // 2026-11-29: Read, read only, with Starter's limits and no transcription.
+    serve({
+      '/v1/me': () =>
+        json(200, {
+          ...ME_WAVE_2,
+          plan: { ...ME_WAVE_2.plan, plan: 'read', status: 'active', trial_ends_at: null, period_end: '2026-11-28T12:00:00.000Z', transcription_seconds_this_period: 0, transcription_seconds_included: 0 },
+        }),
+    });
+    const read = captureIo(true);
+    expect(await run(['usage'], read.io)).toBe(0);
+    expect(read.stdout.split('\n').slice(0, 3)).toEqual([
+      'Plan: Read, active: it renews Nov 28',
+      'Calls this period: 12,345 (counted, not billed)',
+      'Transcription this period: not part of Read',
+    ]);
+  });
+
+  it('usage_on_a_yearly_plan_renews_at_the_years_end', async () => {
+    // 2026-11-29: a yearly plan's period is the month its usage counts in; it renews at renews_at.
+    serve({
+      '/v1/me': () =>
+        json(200, {
+          ...ME_WAVE_2,
+          plan: {
+            ...ME_WAVE_2.plan,
+            plan: 'personal',
+            status: 'active',
+            trial_ends_at: null,
+            interval: 'yearly',
+            period_end: '2026-11-28T12:00:00.000Z',
+            renews_at: '2027-10-28T12:00:00.000Z',
+          },
+        }),
+    });
+    const yearly = captureIo(true);
+    expect(await run(['usage'], yearly.io)).toBe(0);
+    expect(yearly.stdout.split('\n')[0]).toBe('Plan: Personal, yearly, active: it renews 2027-10-28');
+  });
+
   it('usage_notes_a_downgrade_waiting_for_the_periods_end', async () => {
     // R118, R119: a downgrade applies when the period ends; until then the plan line says so.
     const active = { status: 'active', trial_ends_at: null, period_end: '2026-11-28T12:00:00.000Z' };
