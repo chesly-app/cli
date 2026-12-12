@@ -46,7 +46,7 @@ export function registerLogin(program: Command, io: Io): void {
       'after',
       `
 When the key it stored still works, chesly login says "Already signed in"
-and stops: each sign-in makes a key, and an account has 25 at most. --force
+and stops because each sign-in would create another key. --force
 signs in anyway, and revokes the stored keys the new one replaces (any other
 replaced key that still works is named in a key_still_active warning);
 chesly logout revokes the stored key.
@@ -147,7 +147,7 @@ async function loginWithKey(out: Output, key: string): Promise<void> {
 
 /**
  * Whether the key `chesly login` stored still works (GET /v1/me), and if so says so: each sign-in
- * makes a key, and an account has 25 at most. A key the API refuses (401) needs a new sign-in. A
+ * makes a key. A key the API refuses (401) needs a new sign-in. A
  * keychain that fails or never answers may hold a working key, so without one elsewhere that works,
  * its failure stops the sign-in rather than minting another key.
  */
@@ -220,7 +220,7 @@ function mayReplace(seen: KeyHintPair[], force: boolean): KeyHintPair[] {
 
 /**
  * After a new key is stored, the keys the stores held `before` and let go of were replaced:
- * unrevoked, they would stay active and count toward the 25. One the sign-in may replace (`allowed`)
+ * unrevoked, they would stay active and count toward the plan's key limit. One the sign-in may replace (`allowed`)
  * is revoked, by itself (the new key only when it is read-only). Any other, and any a store kept (it
  * couldn't remove it, or the keychain didn't answer), is only checked, and named in a key_still_active
  * warning (ID, first 12 and last 4) while it works, as is one that couldn't be revoked.

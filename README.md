@@ -5,22 +5,19 @@ Your chats from the terminal, for you and your agents. `chesly` is the command-l
 for people: JSON when piped, stable exit codes, and it never prompts.
 
 Read your chats, download the files in them, send messages and files, edit or delete the ones you
-sent, follow events as they happen, and manage webhooks, on WhatsApp, Telegram, Signal, iMessage,
-Instagram, Messenger, X, LinkedIn, Discord, Slack, Reddit, Google Messages, Google Chat and email.
+sent, follow events as they happen, and manage webhooks across your [connected networks](#email-and-other-networks).
 
 ## Install
 
-For the alpha, install from the repo. You need Node 20 or later.
+Install from npm with Node 20 or later.
 
 ```sh
-git clone https://github.com/chesly-app/cli && cd cli
-npm install        # also builds dist/
-npm install -g .
+npm install -g chesly
 ```
 
-Once the repo is public, one line does it: `npm i -g github:chesly-app/cli`.
-
 ## Sign in
+
+Connect at least one account in the [Chesly app](https://chesly.app/download) and choose an API plan. See [current pricing](https://agents.chesly.app/pricing) and start your 7-day trial in [API billing](https://web.chesly.app/api/billing).
 
 ```sh
 chesly login                              # approve the code on web.chesly.app
@@ -67,7 +64,7 @@ locked, or showing a dialog nobody answers) never leaves a command waiting:
   the file fails with that code;
 - plain `chesly login` and `chesly login --no-wait` stop with that code (exit 1), unless a key in the
   credentials file still works: the keychain may hold a working key, and another sign-in would add
-  a key toward the 25;
+  another key toward your limit;
 - `chesly login --key` and `chesly login --force` store the key in the credentials file instead and
   succeed (after up to 20 seconds when the keychain doesn't answer), as does `chesly login --wait`;
 - `chesly logout` fails with that code too, but still removes the file and lists what it removed in
@@ -77,8 +74,8 @@ locked, or showing a dialog nobody answers) never leaves a command waiting:
 process list and your shell history. For CI and servers, set `CHESLY_API_KEY` instead. It wins over
 the stored key.
 
-Each sign-in makes a new key, and an account can have 25. So when the key `chesly login` stored
-still works, `chesly login` says "Already signed in" and stops (`{"status":"already_signed_in",...}`
+Approving a sign-in creates a new key, and an account can have up to 100 active keys. When the
+stored key still works, `chesly login` says "Already signed in" and stops (`{"status":"already_signed_in",...}`
 in JSON mode). `chesly login --force` signs in anyway, with a new key, and revokes the keys it
 replaces: the ones it saw when it started that no store keeps any more, each by itself (the new key
 steps in only for a read-only one). Without `--force`, only a stored key found not working is
@@ -108,9 +105,9 @@ chesly accounts                        # your connected accounts and their statu
 Email is left out of `chats`, `catchup` and `search` unless you ask for it with `--network email`.
 `--network` takes any one network, and on `read` and `send` it says where to look a chat name up:
 an email thread's name is its subject. The names are `whatsapp`, `telegram`, `signal`, `imessage`,
-`instagram`, `messenger`, `line`, `twitter` (X), `linkedin`, `discord`, `slack`, `reddit`, `gmessages`
-(Google Messages), `googlechat`, `grokbot` (Grok Bot), `chatgptdots` (OpenAI Dots), `muse` and `email`,
-with `tiktok` and `wechat` coming soon; `chesly accounts` shows each account's.
+`instagram`, `messenger`, `line`, `wechat`, `twitter` (X), `linkedin`, `discord`, `slack`, `reddit`,
+`tiktok`, `snapchat`, `gmessages` (Google Messages), `googlechat` (Google Chat), `grokbot` (Grok Bot),
+`chatgptdots` (OpenAI Dots), `muse` and `email`. Run `chesly accounts` to see your connected accounts.
 
 ```sh
 chesly chats --network email                      # your email threads
@@ -402,12 +399,15 @@ Sends:
   telegram · 0/30 this hour · 12/150 today
 ```
 
-An API plan is a flat monthly price, Starter, Personal or Pro: calls are counted, never billed, and
-each plan has its own limits and, on Personal and Pro, transcription minutes (https://web.chesly.app/api/billing). Minutes used
-round down, and once they're used up the line says when they come back
-(`600 of 600 min, used up until Nov 28`). A downgrade waits for the end of the period, and the plan
-line says when (`Plan: Pro, active: changes to Personal on Jan 14`). The request limits apply to
-each key and to all your keys together. With `--json` it prints the API's `GET /v1/me` answer.
+Read, Starter, Personal and Pro have flat monthly and yearly prices. All four plans count calls for
+usage reporting and have no per-call charges. Read gives you read-only access. Personal and Pro
+include monthly transcription minutes. See the [plan comparison](https://agents.chesly.app/pricing)
+for current prices and limits.
+
+`chesly usage` rounds transcription minutes down and shows when they reset if you use them up.
+Downgrades and switches from yearly to monthly take effect when the paid period ends. The plan
+line shows when. Request limits apply to each key and to all your keys together.
+`chesly usage --json` prints the API's `GET /v1/me` response.
 
 ## Commands
 
@@ -490,7 +490,7 @@ included, on every network but email (add `--network email` for email threads):
   | 3 | not signed in (no key, a malformed one, or the key was rejected) |
   | 4 | not found (an unknown chat, message, file, webhook or key, or a name that matches no chat), or ambiguous (a name that matches several) |
   | 5 | not final, come back to it: rate limited (a 429: too many requests, a send cap, uploads held after a slow one, or too many open event streams), a request that took too long to arrive (a 408, such as an upload's `upload_timeout`), briefly unavailable (a 502, 503 or 504, from the API or a gateway), a first attempt still running (a 409 `idempotency_in_progress`), or a send the network didn't confirm (`delivery_unconfirmed`: check the chat before you send it again). `retry_after` says when, if the answer has it |
-  | 6 | payment required: the account needs an API plan, or this period's transcription minutes are used up (Starter has none) |
+  | 6 | payment required. The account needs an API plan, or transcription needs Personal or Pro with minutes remaining this month. |
 
 - **MCP:** give Claude Code the Chesly MCP server with your key:
 
