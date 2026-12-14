@@ -10,7 +10,7 @@ export const EXIT = {
    * (briefly unavailable) or a first attempt still running (409). Retry later.
    */
   RETRY_LATER: 5,
-  /** A 402: the account needs an API plan, or the plan's transcription minutes for the period are used up. */
+  /** A 402: the account needs an API plan, or the plan's transcription or call minutes for the period are used up. */
   PAYMENT_REQUIRED: 6,
 } as const;
 
@@ -128,6 +128,12 @@ export const API_ERROR_CODES: ReadonlyArray<{ code: string; status: number; titl
   { code: 'file_url_invalid', status: 400, title: "This file URL can't be used." },
   { code: 'file_fetch_failed', status: 422, title: "The file couldn't be fetched." },
   { code: 'link_not_found', status: 404, title: 'Link not found.' },
+  { code: 'calls_unavailable', status: 503, title: 'API calling is temporarily unavailable.' },
+  { code: 'call_minutes_exhausted', status: 402, title: "This period's voice call minutes are used up." },
+  { code: 'call_not_found', status: 404, title: 'Call not found.' },
+  { code: 'call_in_progress', status: 409, title: 'A call is already in progress.' },
+  { code: 'call_ended', status: 409, title: 'This call has ended.' },
+  { code: 'transcript_not_found', status: 404, title: 'Call transcript not found.' },
 ];
 
 /**

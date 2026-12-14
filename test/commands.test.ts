@@ -750,6 +750,12 @@ describe('cli errors', () => {
       file_url_invalid: [400, 1],
       file_fetch_failed: [422, 1],
       link_not_found: [404, 4],
+      calls_unavailable: [503, 5],
+      call_minutes_exhausted: [402, 6],
+      call_not_found: [404, 4],
+      call_in_progress: [409, 1],
+      call_ended: [409, 1],
+      transcript_not_found: [404, 4],
     };
 
     expect(API_ERROR_CODES.map((entry) => entry.code).sort()).toEqual(Object.keys(expected).sort());
