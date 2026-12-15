@@ -219,10 +219,12 @@ printed and the exit is 0, even if following it fails (a 401 or 402 on a check, 
 answer again.
 
 Sends go only to chats you already have: there is no way to start a new conversation. Each
-connected account can send 60 messages an hour and 250 a day on WhatsApp, and 30 an hour and 150 a
-day on every other network, email included. Over a cap, `send` exits 5 with the time to wait.
-Automation can get an account restricted by its network, a LinkedIn account in particular, which
-is why the caps exist. `chesly usage` shows how much each account has left.
+connected account can send at most 20 messages a minute, and, by API plan, 60 an hour and 300 a
+day on Starter, 300 an hour and 2,000 a day on Personal, or 600 an hour and 5,000 a day on Pro.
+LinkedIn and email stay at 30 an hour and 150 a day on every plan. Over a cap, `send` exits 5 with
+the time to wait. Automation can get an account restricted by its network, a LinkedIn account in
+particular, and email providers cap how much a mailbox sends in a day, which is why the caps exist.
+`chesly usage` shows how much each account has left.
 
 **Sending at most once.** Every send carries an `Idempotency-Key`: a new one per run unless you pass
 `--idempotency-key <key>`. The CLI retries a network error, a 502, 503 or 504, or a 429 (twice),
