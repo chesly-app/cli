@@ -395,7 +395,7 @@ list` marks the key this CLI uses, and revoking it says so (run `chesly login` a
 Plan: Pro, trialing: the trial ends Nov 4
 Calls this period: 12,345 (counted, not billed)
 Transcription this period: 3 of 3,000 min
-Limits: 30 requests a second, 1,800 a minute · 100 API keys · 100 webhooks · 25 event streams · 30 days of event history
+Limits: 120 requests a second, 7,200 a minute · 100 API keys · 100 webhooks · 25 event streams · 30 days of event history
 Sends:
   whatsapp · 3/60 this hour · 3/250 today
   telegram · 0/30 this hour · 12/150 today

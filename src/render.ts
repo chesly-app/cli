@@ -362,7 +362,7 @@ export function usageSummary(me: Me): string {
 }
 
 /**
- * The plan's limits from `GET /v1/me` in words, each one the API sends: `30 requests a second, 1,800
+ * The plan's limits from `GET /v1/me` in words, each one the API sends: `120 requests a second, 7,200
  * a minute · 100 API keys · 100 webhooks · 25 event streams · 30 days of event history`. Empty when
  * there are none.
  */
