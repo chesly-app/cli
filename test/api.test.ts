@@ -214,6 +214,23 @@ describe('output and exit codes', () => {
     expect(terminal.stderr).toContain('An API plan is required.');
   });
 
+  it('a_free_limit_reached_prints_its_detail_and_exits_6', async () => {
+    // 2026-12-19: past the free plan's month, the API's detail says when it comes back and where to upgrade.
+    vi.stubEnv('CHESLY_API_KEY', KEY);
+    const detail =
+      "This month's 100 free requests are used. They come back on Jan 1, or upgrade at https://web.chesly.app/api/billing for unlimited requests.";
+    const extra = { title: "This month's free allowance is used.", detail };
+    mockFetch(() => problem(402, 'free_limit_reached', extra));
+
+    const piped = captureIo();
+    expect(await run(['chats'], piped.io)).toBe(6);
+    expect(JSON.parse(piped.stderr)).toEqual(problemBody(402, 'free_limit_reached', extra));
+
+    const terminal = captureIo(true);
+    expect(await run(['chats'], terminal.io)).toBe(6);
+    expect(terminal.stderr).toContain(`Error: ${detail}`);
+  });
+
   it('a_429_or_503_says_when_to_retry', async () => {
     vi.stubEnv('CHESLY_API_KEY', KEY);
     const limited = { ...problemBody(429, 'rate_limited', { title: 'Too many requests.', detail: 'Slow down.' }), retry_after: 7 };

@@ -179,6 +179,15 @@ export function formatWhen(iso: string | null | undefined, options: { time?: boo
   return options.time ? `${day} ${clock}` : day;
 }
 
+/**
+ * The day of a time from the API in UTC, `Jan 1`, for what counts in UTC days, such as the free plan's month. Empty
+ * when there is none.
+ */
+export function formatUtcDay(iso: string | null | undefined): string {
+  const date = new Date(iso ?? '');
+  return Number.isNaN(date.getTime()) ? '' : `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
+
 function twoDigits(value: number): string {
   return String(value).padStart(2, '0');
 }

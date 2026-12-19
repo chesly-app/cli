@@ -10,7 +10,10 @@ export const EXIT = {
    * (briefly unavailable) or a first attempt still running (409). Retry later.
    */
   RETRY_LATER: 5,
-  /** A 402: the account needs an API plan, or the plan's transcription or call minutes for the period are used up. */
+  /**
+   * A 402: the free plan's requests or replies for the month are used up, the account needs a paid plan, or the plan's
+   * transcription or call minutes for the period are used up.
+   */
   PAYMENT_REQUIRED: 6,
 } as const;
 
@@ -117,6 +120,7 @@ export const API_ERROR_CODES: ReadonlyArray<{ code: string; status: number; titl
   { code: 'key_not_found', status: 404, title: 'API key not found.' },
   { code: 'api_plan_required', status: 402, title: 'An API plan is required.' },
   { code: 'transcription_limit_reached', status: 402, title: "This period's transcription minutes are used up." },
+  { code: 'free_limit_reached', status: 402, title: "This month's free allowance is used." },
   { code: 'already_subscribed', status: 409, title: 'You already have an API plan.' },
   { code: 'terms_changed', status: 409, title: 'The API Terms changed.' },
   { code: 'plan_unavailable', status: 503, title: "Your API plan can't be checked just now." },

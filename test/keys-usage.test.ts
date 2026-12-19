@@ -357,6 +357,59 @@ describe('chesly usage', () => {
     expect(unpaid.stdout).not.toContain('Transcription');
   });
 
+  it('usage_on_the_free_plan_shows_the_months_requests_and_replies', async () => {
+    // 2026-12-19: without a paid plan, 100 requests and 10 replies a calendar month (UTC), back on the 1st.
+    const free = {
+      requests_included: 100,
+      requests_this_month: 37,
+      replies_included: 10,
+      replies_this_month: 2,
+      resets_at: '2027-01-01T00:00:00.000Z',
+    };
+    const line = 'Plan: Free, 37 of 100 requests and 2 of 10 replies this month; resets Jan 1';
+    expect(await planLineFor({ plan: null, status: 'none', trial_ends_at: null, free })).toBe(line);
+    // A plan that ended or lapsed falls to the free plan: the free month is the line, whatever the status.
+    expect(await planLineFor({ plan: null, status: 'canceled', trial_ends_at: null, free })).toBe(line);
+    // The month is UTC's, so it resets on the 1st wherever the terminal is (the 31st, locally, west of UTC).
+    vi.stubEnv('TZ', 'America/Los_Angeles');
+    expect(new Date(free.resets_at).getDate()).toBe(31);
+    expect(await planLineFor({ plan: null, status: 'none', trial_ends_at: null, free })).toBe(line);
+    vi.stubEnv('TZ', 'UTC');
+    // Without the free month (an older API, or null: a plan held, or billing not enforced), the line as before.
+    expect(await planLineFor({ plan: null, status: 'none', trial_ends_at: null, free: null })).toBe(`Plan: none. Start one at ${BILLING}`);
+    expect(await planLineFor({ status: 'active', trial_ends_at: null, period_end: '2026-11-28T12:00:00.000Z', free: null })).toBe(
+      'Plan: Pro, active: it renews Nov 28',
+    );
+
+    // The month's requests are on the plan line, so no "Calls this month" beside them, and no period.
+    const freeLimits = {
+      ...ME_WAVE_2.limits,
+      plan: 'free',
+      requests_per_second: 5,
+      requests_per_minute: 300,
+      api_keys: 100,
+      webhooks: 0,
+      event_streams: 0,
+      event_retention_days: 1,
+    };
+    serve({
+      '/v1/me': () =>
+        json(200, { ...ME_WAVE_2, limits: freeLimits, plan: { ...ME_WAVE_2.plan, plan: null, status: 'none', trial_ends_at: null, free } }),
+    });
+    const terminal = captureIo(true);
+    expect(await run(['usage'], terminal.io)).toBe(0);
+    expect(terminal.stdout).toBe(
+      [
+        line,
+        'Limits: 5 requests a second, 300 a minute · 100 API keys · 0 webhooks · 0 event streams · 1 day of event history',
+        'Sends:',
+        '  whatsapp · 3/60 this hour · 3/250 today',
+        '  telegram · 0/30 this hour · 12/150 today',
+        '',
+      ].join('\n'),
+    );
+  });
+
   it('usage_before_the_plans_shows_the_months_calls_and_the_limits_there_are', async () => {
     // An API without a plan in /v1/me: the month's calls, and the request limits alone.
     serve({ '/v1/me': () => json(200, { ...ME, usage: { period_start: '2026-10-01T00:00:00.000Z', calls: 42 } }) });

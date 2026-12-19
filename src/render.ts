@@ -2,7 +2,7 @@
  * The API's answers for people in a terminal: tables and transcripts. Other people's text (names,
  * messages) goes through `oneLine` or `terminalSafe` before it is shown. JSON mode never comes here.
  */
-import { formatBytes, formatTable, formatWhen, oneLine, terminalSafe } from './output.js';
+import { formatBytes, formatTable, formatUtcDay, formatWhen, oneLine, terminalSafe } from './output.js';
 import {
   deliveryState,
   isEmailAttachment,
@@ -342,17 +342,24 @@ const NO_PERIOD: ReadonlySet<string> = new Set(['none', 'canceled', 'unpaid']);
 /**
  * `GET /v1/me` as a plan statement (R117): the plan, its status and the date that matters, this
  * period's calls (counted, never billed) and transcription minutes, the plan's limits, then each
- * account's send cap. Without a plan period, the month's calls instead.
+ * account's send cap. Without a plan period, the month's calls instead. On the free plan
+ * (2026-12-19), its month: the requests and replies used, on the plan line.
  */
 export function usageSummary(me: Me): string {
   const lines: string[] = [];
   const plan = isRecord(me.plan) ? me.plan : undefined;
-  if (plan !== undefined) lines.push(planLine(plan));
-  if (plan !== undefined && !NO_PERIOD.has(String(plan.status))) {
-    lines.push(`Calls this period: ${count(plan.calls_this_period)} (counted, not billed)`);
-    lines.push(`Transcription this period: ${transcriptionMinutes(plan)}`);
-  } else if (isRecord(me.usage) && typeof me.usage.calls === 'number') {
-    lines.push(`Calls this month: ${count(me.usage.calls)} (counted, not billed)`);
+  const free = freeMonthLine(plan?.free);
+  if (free !== '') {
+    // The month's requests are on its line, and a plan that lapsed has no period left to show.
+    lines.push(free);
+  } else {
+    if (plan !== undefined) lines.push(planLine(plan));
+    if (plan !== undefined && !NO_PERIOD.has(String(plan.status))) {
+      lines.push(`Calls this period: ${count(plan.calls_this_period)} (counted, not billed)`);
+      lines.push(`Transcription this period: ${transcriptionMinutes(plan)}`);
+    } else if (isRecord(me.usage) && typeof me.usage.calls === 'number') {
+      lines.push(`Calls this month: ${count(me.usage.calls)} (counted, not billed)`);
+    }
   }
   const limits = limitsLine(me.limits);
   if (limits !== '') lines.push(`Limits: ${limits}`);
@@ -409,6 +416,25 @@ function planLine(plan: PlanSummary): string {
   // A yearly plan renews at renews_at, past the month its usage counts in (period_end).
   const renews = plan.status === 'active' ? formatWhen(plan.renews_at ?? plan.period_end) : '';
   return renews === '' ? named : `${named}: it renews ${renews}`;
+}
+
+/**
+ * The free plan's month from `GET /v1/me` (`plan.free`, 2026-12-19): `Plan: Free, 37 of 100 requests and 2 of 10
+ * replies this month; resets Jan 1`, the day in UTC, as the month is. Empty without it: a plan held, an older API, or
+ * counts that aren't whole numbers.
+ */
+function freeMonthLine(free: unknown): string {
+  if (!isRecord(free)) return '';
+  const [requests, requestsIncluded, replies, repliesIncluded] = [
+    free.requests_this_month,
+    free.requests_included,
+    free.replies_this_month,
+    free.replies_included,
+  ].map(limitOf);
+  if (requests === undefined || requestsIncluded === undefined || replies === undefined || repliesIncluded === undefined) return '';
+  const resets = typeof free.resets_at === 'string' ? formatUtcDay(free.resets_at) : '';
+  const month = `${count(requests)} of ${count(requestsIncluded)} requests and ${count(replies)} of ${count(repliesIncluded)} replies this month`;
+  return `Plan: Free, ${month}${resets === '' ? '' : `; resets ${resets}`}`;
 }
 
 /** `Pro`, `Personal`; a plan this CLI doesn't know yet as the API names it. */

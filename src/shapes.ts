@@ -62,6 +62,20 @@ export interface PlanSummary {
    * the plan bills after it (absent from an older API); null without one.
    */
   scheduled_change: { plan: 'read' | 'starter' | 'personal' | 'pro'; interval?: 'monthly' | 'yearly'; at: string } | null;
+  /**
+   * The free plan's month (2026-12-19): an account without a paid plan gets 100 requests and 10 replies a calendar
+   * month, in UTC, back on the 1st (`resets_at`). Null while a plan is held; absent from an older API.
+   */
+  free?: FreeMonth | null;
+}
+
+/** `GET /v1/me`'s `plan.free`: this month's requests and replies on the free plan, and when they come back. */
+export interface FreeMonth {
+  requests_included: number;
+  requests_this_month: number;
+  replies_included: number;
+  replies_this_month: number;
+  resets_at: string;
 }
 
 /** One connected account's send cap (`limits.sends` in `GET /v1/me`), over rolling windows. */

@@ -739,6 +739,7 @@ describe('cli errors', () => {
       key_not_found: [404, 4],
       api_plan_required: [402, 6],
       transcription_limit_reached: [402, 6],
+      free_limit_reached: [402, 6],
       already_subscribed: [409, 1],
       terms_changed: [409, 1],
       plan_unavailable: [503, 5],

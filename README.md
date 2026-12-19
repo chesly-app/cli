@@ -17,7 +17,7 @@ npm install -g chesly
 
 ## Sign in
 
-Connect at least one account in the [Chesly app](https://chesly.app/download) and choose an API plan. See [current pricing](https://agents.chesly.app/pricing) and start your 7-day trial in [API billing](https://web.chesly.app/api/billing).
+Connect at least one account in the [Chesly app](https://chesly.app/download). The free plan gives you 100 requests and 10 replies a month; see [pricing](https://agents.chesly.app/pricing) for more.
 
 ```sh
 chesly login                              # approve the code on web.chesly.app
@@ -392,7 +392,7 @@ list` marks the key this CLI uses, and revoking it says so (run `chesly login` a
 `chesly usage` shows, in a terminal:
 
 ```
-Plan: Pro, trialing: the trial ends Nov 4
+Plan: Pro, active: it renews Nov 28
 Calls this period: 12,345 (counted, not billed)
 Transcription this period: 3 of 3,000 min
 Limits: 120 requests a second, 7,200 a minute · 100 API keys · 100 webhooks · 25 event streams · 30 days of event history
@@ -401,10 +401,18 @@ Sends:
   telegram · 0/30 this hour · 12/150 today
 ```
 
-Read, Starter, Personal and Pro have flat monthly and yearly prices. All four plans count calls for
-usage reporting and have no per-call charges. Read gives you read-only access. Personal and Pro
-include monthly transcription minutes. See the [plan comparison](https://agents.chesly.app/pricing)
-for current prices and limits.
+Without a paid plan you're on the free plan: 100 requests and 10 replies a month, starting again on
+the 1st (UTC). `chesly usage` then starts with the month's use:
+
+```
+Plan: Free, 37 of 100 requests and 2 of 10 replies this month; resets Jan 1
+```
+
+Past either, commands exit 6 with `free_limit_reached`, and the error says when the month starts
+again and where to upgrade. Read, Starter, Personal and Pro have flat monthly and yearly prices.
+All four plans count calls for usage reporting and have no per-call charges. Read gives you
+read-only access. Personal and Pro include monthly transcription minutes. See the
+[plan comparison](https://agents.chesly.app/pricing) for current prices and limits.
 
 `chesly usage` rounds transcription minutes down and shows when they reset if you use them up.
 Downgrades and switches from yearly to monthly take effect when the paid period ends. The plan
