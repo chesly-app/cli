@@ -326,7 +326,7 @@ export function keyTable(keys: readonly Key[], inUse: { prefix: string; last4: s
   ]);
 }
 
-const BILLING_URL = 'https://web.chesly.app/api/billing';
+const BILLING_URL = 'https://dashboard.chesly.app/plan';
 
 /** What each plan is called. A plan this CLI doesn't know yet shows as the API names it. */
 const PLAN_NAMES: ReadonlyMap<string, string> = new Map([

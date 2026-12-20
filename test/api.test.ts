@@ -218,7 +218,7 @@ describe('output and exit codes', () => {
     // 2026-12-19: past the free plan's month, the API's detail says when it comes back and where to upgrade.
     vi.stubEnv('CHESLY_API_KEY', KEY);
     const detail =
-      "This month's 100 free requests are used. They come back on Jan 1, or upgrade at https://web.chesly.app/api/billing for unlimited requests.";
+      "This month's 100 free requests are used. They come back on Jan 1, or upgrade at https://dashboard.chesly.app/plan for unlimited requests.";
     const extra = { title: "This month's free allowance is used.", detail };
     mockFetch(() => problem(402, 'free_limit_reached', extra));
 

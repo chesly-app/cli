@@ -33,8 +33,8 @@ import {
 const SESSION = {
   device_code: 'dev_secret_value',
   user_code: 'BCDF-GHJK',
-  verification_uri: 'https://web.chesly.app/cli',
-  verification_uri_complete: 'https://web.chesly.app/cli?code=BCDF-GHJK',
+  verification_uri: 'https://dashboard.chesly.app/cli',
+  verification_uri_complete: 'https://dashboard.chesly.app/cli?code=BCDF-GHJK',
   expires_in: 600,
   interval: 3,
 };
@@ -252,7 +252,7 @@ describe('chesly login', () => {
       .find((line) => line.warning === 'key_still_active');
     expect(warning).toMatchObject({ id: 'key_old', prefix: OLD.slice(0, 12), last4: OLD.slice(-4) });
     expect(warning.message).toBe(
-      `The key this replaced (${OLD.slice(0, 12)}…${OLD.slice(-4)}, id key_old) is still active; revoke it in the dashboard at web.chesly.app/api/keys.`,
+      `The key this replaced (${OLD.slice(0, 12)}…${OLD.slice(-4)}, id key_old) is still active; revoke it in the dashboard at dashboard.chesly.app/keys.`,
     );
 
     // The two-step sign-in does the same when --wait stores the new key.
@@ -424,7 +424,7 @@ describe('chesly login', () => {
 
     expect(keychain.value).toBe(KEY);
     expect(cap.stderr).toContain('BCDF-GHJK');
-    expect(cap.stderr).toContain('https://web.chesly.app/cli?code=BCDF-GHJK');
+    expect(cap.stderr).toContain('https://dashboard.chesly.app/cli?code=BCDF-GHJK');
     expect(cap.stderr + cap.stdout).not.toContain('dev_secret_value');
     expect(cap.stderr + cap.stdout).not.toContain(KEY);
     expect(JSON.parse(cap.stdout)).toEqual(SIGNED_IN);
@@ -603,13 +603,13 @@ describe('chesly login', () => {
 
     const terminal = captureIo(true);
     expect(await runToEnd(['login'], terminal.io)).toBe(0);
-    expect(terminal.stderr).toMatch(/^ {2}https:\/\/web\.chesly\.app\/cli\?code=BCDF-GHJK$/m);
-    expect(terminal.stderr).not.toMatch(/^ {2}https:\/\/web\.chesly\.app\/cli$/m);
+    expect(terminal.stderr).toMatch(/^ {2}https:\/\/dashboard\.chesly\.app\/cli\?code=BCDF-GHJK$/m);
+    expect(terminal.stderr).not.toMatch(/^ {2}https:\/\/dashboard\.chesly\.app\/cli$/m);
 
     keychain.value = null; // signed out again: a working stored key would stop the sign-in
     const piped = captureIo();
     expect(await runToEnd(['login'], piped.io)).toBe(0);
-    expect(JSON.parse(firstLine(piped.stderr)).verification_uri_complete).toBe('https://web.chesly.app/cli?code=BCDF-GHJK');
+    expect(JSON.parse(firstLine(piped.stderr)).verification_uri_complete).toBe('https://dashboard.chesly.app/cli?code=BCDF-GHJK');
   });
 
   it('device_login_in_json_mode_prints_the_link_and_code_as_one_json_line', async () => {
@@ -654,7 +654,7 @@ describe('chesly login', () => {
         return json(200, {
           ...SESSION,
           user_code: 'BCDF\u001b[2J-GHJK',
-          verification_uri_complete: 'https://web.chesly.app/cli?code=BCDF-GHJK\u001b]52;c;ZXZpbA==\u0007',
+          verification_uri_complete: 'https://dashboard.chesly.app/cli?code=BCDF-GHJK\u001b]52;c;ZXZpbA==\u0007',
         });
       }
       if (call.url.endsWith('/v1/cli/sessions/token')) return json(200, { api_key: KEY, token_type: 'Bearer' });
@@ -693,7 +693,7 @@ describe('chesly login', () => {
 
     expect(keychain.value).toBeNull();
     expect(JSON.parse(lastLine(cap.stderr))).toEqual(
-      cliProblem('access_denied', 'The sign-in was denied on web.chesly.app. Nothing was stored.'),
+      cliProblem('access_denied', 'The sign-in was denied on dashboard.chesly.app. Nothing was stored.'),
     );
   });
 
@@ -1038,7 +1038,7 @@ describe('chesly logout and chesly key', () => {
       // Which key, and where to revoke it.
       expect(JSON.parse(piped.stderr)).toEqual({
         warning: 'key_still_active',
-        message: 'This key (ck_live_Ab3d…WxYz, id key_1) is still active; revoke it in the dashboard at web.chesly.app/api/keys.',
+        message: 'This key (ck_live_Ab3d…WxYz, id key_1) is still active; revoke it in the dashboard at dashboard.chesly.app/keys.',
         ...still,
       });
 
@@ -1047,7 +1047,7 @@ describe('chesly logout and chesly key', () => {
       const terminal = captureIo(true);
       expect(await run(['logout'], terminal.io)).toBe(0);
       expect(terminal.stdout).toContain(
-        'This key (ck_live_Ab3d…WxYz, id key_1) is still active; revoke it in the dashboard at web.chesly.app/api/keys.',
+        'This key (ck_live_Ab3d…WxYz, id key_1) is still active; revoke it in the dashboard at dashboard.chesly.app/keys.',
       );
     }
 

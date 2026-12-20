@@ -20,7 +20,7 @@ npm install -g chesly
 Connect at least one account in the [Chesly app](https://chesly.app/download). The free plan gives you 100 requests and 10 replies a month; see [pricing](https://agents.chesly.app/pricing) for more.
 
 ```sh
-chesly login                              # approve the code on web.chesly.app
+chesly login                              # approve the code on dashboard.chesly.app
 chesly login --key - < chesly-key.txt     # or store a key you already have (checked first)
 ```
 
@@ -29,7 +29,7 @@ not in CI, and not with `--no-browser`), and waits until you approve the code. I
 input. In JSON mode (piped, or `--json`) the link and the code are one JSON line on stderr:
 
 ```json
-{"verification_uri_complete":"https://web.chesly.app/cli?code=ABCD-EFGH","user_code":"ABCD-EFGH","expires_in":600}
+{"verification_uri_complete":"https://dashboard.chesly.app/cli?code=ABCD-EFGH","user_code":"ABCD-EFGH","expires_in":600}
 ```
 
 Once you approve, stdout holds the result: where the key went and its details, never the key itself
@@ -86,7 +86,7 @@ The two-step sign-in below does the same when `--wait` stores its key, for the k
 `chesly logout` revokes the key it stored, so the key stops working everywhere, then removes it from
 this computer. When it can't revoke it from here (offline, or a read-only key), it still signs out,
 and names the key that is still active (its ID, first 12 and last 4 characters): revoke it with
-`chesly keys revoke <key_id>`, or in the dashboard at web.chesly.app/api/keys. In JSON mode the
+`chesly keys revoke <key_id>`, or in the dashboard at dashboard.chesly.app/keys. In JSON mode the
 result lists each key as `{"id","prefix","last4","revoked"}`, and each one still active is also a
 `key_still_active` warning on stderr. `CHESLY_API_KEY` is never touched.
 
@@ -375,7 +375,7 @@ disables the webhook at once, and so do 3 days of failures. The same event can a
 endpoint answered 410 Gone`, or `the key that set it up was revoked`. That last one comes when
 GitHub's secret scanning finds a Chesly key in public code: Chesly revokes the key and turns off the
 webhooks it made or last changed, since whoever has the key could have pointed them elsewhere.
-Check the URL, then turn the webhook back on in the dashboard at web.chesly.app/api/webhooks.
+Check the URL, then turn the webhook back on in the dashboard at dashboard.chesly.app/webhooks.
 
 ## Keys and usage
 
@@ -385,7 +385,7 @@ chesly keys revoke <key_id>      # the key stops working at its next request
 chesly usage                     # your plan, this period's calls and minutes, limits and send caps
 ```
 
-New keys come from `chesly login`, or from the dashboard at https://web.chesly.app/api/keys. `keys
+New keys come from `chesly login`, or from the dashboard at https://dashboard.chesly.app/keys. `keys
 list` marks the key this CLI uses, and revoking it says so (run `chesly login` afterwards).
 `chesly key` shows the key in use, masked.
 

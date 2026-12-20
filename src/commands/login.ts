@@ -36,7 +36,7 @@ interface LoginOptions {
 export function registerLogin(program: Command, io: Io): void {
   program
     .command('login')
-    .description('Sign in: approve this computer on web.chesly.app, or store a key with --key')
+    .description('Sign in: approve this computer on dashboard.chesly.app, or store a key with --key')
     .option('--key <key>', 'check an API key with the API, then store it (no browser); - reads it from stdin')
     .option('--no-browser', 'print the link only, without opening a browser')
     .option('--force', 'sign in with a new key even when the stored one works (which is then revoked)')
@@ -53,7 +53,7 @@ chesly logout revokes the stored key.
 
 Without --key, chesly login prints a link and a code, opens your browser
 (wherever there is one to show: not over SSH, not in CI, not with
---no-browser), and waits until you approve the code on web.chesly.app.
+--no-browser), and waits until you approve the code on dashboard.chesly.app.
 It never reads input. In JSON mode the link and the code are one line on
 stderr, and the result is one object on stdout:
   {"verification_uri_complete":"…","user_code":"ABCD-EFGH","expires_in":600}
@@ -338,7 +338,7 @@ async function pollForKey(signIn: SignIn): Promise<string> {
           continue;
         }
         if (error.code === 'access_denied') {
-          throw new CliError('access_denied', 'The sign-in was denied on web.chesly.app. Nothing was stored.');
+          throw new CliError('access_denied', 'The sign-in was denied on dashboard.chesly.app. Nothing was stored.');
         }
         if (error.code === 'expired_token') throw expired();
         if (error.status === 429) {

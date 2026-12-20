@@ -70,10 +70,10 @@ export async function checkKey(key: string): Promise<Revocation> {
   }
 }
 
-/** "This key (ck_live_AbCd…WxYz, id …) is still active; revoke it in the dashboard at web.chesly.app/api/keys." */
+/** "This key (ck_live_AbCd…WxYz, id …) is still active; revoke it in the dashboard at dashboard.chesly.app/keys." */
 export function stillActiveMessage(revocation: Revocation, which = 'This key'): string {
   const id = revocation.id === null ? '' : `, id ${revocation.id}`;
-  return `${which} (${revocation.prefix}…${revocation.last4}${id}) is still active; revoke it in the dashboard at web.chesly.app/api/keys.`;
+  return `${which} (${revocation.prefix}…${revocation.last4}${id}) is still active; revoke it in the dashboard at dashboard.chesly.app/keys.`;
 }
 
 export function registerKeys(program: Command, io: Io): void {
@@ -84,7 +84,7 @@ export function registerKeys(program: Command, io: Io): void {
       'after',
       `
 There is no keys create. New keys come from chesly login, or from the dashboard at
-https://web.chesly.app/api/keys. chesly key shows the key this CLI uses.
+https://dashboard.chesly.app/keys. chesly key shows the key this CLI uses.
 
 Examples:
   chesly keys list

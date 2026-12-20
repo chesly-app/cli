@@ -69,7 +69,7 @@ const PERSONAL_LIMITS = {
   event_retention_days: 7,
 };
 
-const BILLING = 'https://web.chesly.app/api/billing';
+const BILLING = 'https://dashboard.chesly.app/plan';
 
 /** The plan's line of `chesly usage` in a terminal, for `plan` over ME_WAVE_2's. */
 async function planLineFor(plan: Record<string, unknown>): Promise<string | undefined> {
@@ -148,7 +148,7 @@ describe('chesly keys', () => {
     const help = captureIo();
     expect(await run(['keys', '--help'], help.io)).toBe(0);
     expect(help.stdout).toMatch(/^Usage: chesly keys /);
-    expect(help.stdout).toMatch(/New keys come from chesly login, or from the dashboard at\s+https:\/\/web\.chesly\.app\/api/);
+    expect(help.stdout).toMatch(/New keys come from chesly login, or from the dashboard at\s+https:\/\/dashboard\.chesly\.app\/keys/);
 
     const create = captureIo();
     expect(await run(['keys', 'create'], create.io)).toBe(2);
@@ -437,7 +437,7 @@ describe('chesly usage', () => {
     const help = captureIo();
     expect(await run(['usage', '--help'], help.io)).toBe(0);
     expect(help.stdout).toContain('counted, not billed');
-    expect(help.stdout).toContain('https://web.chesly.app/api/billing');
+    expect(help.stdout).toContain('https://dashboard.chesly.app/plan');
     expect(help.stdout).not.toMatch(/50,000|overage|estimate|spend|pack|\$/i);
   });
 

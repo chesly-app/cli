@@ -18,7 +18,7 @@ its status (when it renews, changes plan or ends), this period's calls
 (and, once they're used up, when they come back), the plan's limits, and
 each connected account's sends this hour and today against its caps. On
 the free plan, the first line is this month's requests and replies and the
-day they reset (the 1st, UTC). Plans: https://web.chesly.app/api/billing
+day they reset (the 1st, UTC). Plans: https://dashboard.chesly.app/plan
 
 Example:
   chesly usage --json`,
